@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "timings": {
+    "primaryNormalMs": 30,
+    "primaryOverloadMs": 20,
+    "fallbackSuccessMs": 30,
+    "fallbackFailureMs": 30
+  },
+  "expectedCategories": {
+    "导出报表太慢": "性能"
+  },
+  "samples": [
+    {
+      "id": "G1",
+      "kind": "submit",
+      "description": "主路径正常",
+      "input": "导出报表太慢",
+      "routes": { "primary": "normal", "fallback": "normal" },
+      "expect": {
+        "outcome": "success",
+        "category": "性能",
+        "adviceNonEmpty": true,
+        "attempts": [{ "path": "primary", "status": "success", "computeMs": 30 }],
+        "ttftMs": 30,
+        "quality": "passed",
+        "metrics": {
+          "validSubmissions": 1,
+          "availability": { "numerator": 1, "denominator": 1, "value": 1 },
+          "quality": { "numerator": 1, "denominator": 1, "value": 1, "notEvaluated": 0 },
+          "simulatedGoodput": { "effectiveMs": 30, "totalMs": 30, "value": 1 }
+        }
+      }
+    },
+    {
+      "id": "G2",
+      "kind": "submit",
+      "description": "主路径过载，自动回退成功",
+      "input": "导出报表太慢",
+      "routes": { "primary": "overloaded", "fallback": "normal" },
+      "expect": {
+        "outcome": "success",
+        "category": "性能",
+        "adviceNonEmpty": true,
+        "attempts": [
+          { "path": "primary", "status": "overloaded", "computeMs": 20 },
+          { "path": "fallback", "status": "success", "computeMs": 30 }
+        ],
+        "ttftMs": 50,
+        "quality": "passed",
+        "metrics": {
+          "validSubmissions": 1,
+          "availability": { "numerator": 1, "denominator": 1, "value": 1 },
+          "quality": { "numerator": 1, "denominator": 1, "value": 1, "notEvaluated": 0 },
+          "simulatedGoodput": { "effectiveMs": 30, "totalMs": 50, "value": 0.6 }
+        }
+      }
+    },
+    {
+      "id": "G3",
+      "kind": "submit",
+      "description": "主路径过载且回退失败",
+      "input": "导出报表太慢",
+      "routes": { "primary": "overloaded", "fallback": "failed" },
+      "expect": {
+        "outcome": "failed",
+        "category": null,
+        "adviceNonEmpty": false,
+        "attempts": [
+          { "path": "primary", "status": "overloaded", "computeMs": 20 },
+          { "path": "fallback", "status": "failed", "computeMs": 30 }
+        ],
+        "ttftMs": null,
+        "quality": "not_evaluated",
+        "metrics": {
+          "validSubmissions": 1,
+          "availability": { "numerator": 0, "denominator": 1, "value": 0 },
+          "quality": { "numerator": 0, "denominator": 0, "value": null, "notEvaluated": 1 },
+          "simulatedGoodput": { "effectiveMs": 0, "totalMs": 50, "value": 0 }
+        }
+      }
+    },
+    {
+      "id": "G4",
+      "kind": "submit",
+      "description": "规则未命中，无黄金预期",
+      "input": "编号 ALPHA-001",
+      "routes": { "primary": "normal", "fallback": "normal" },
+      "expect": {
+        "outcome": "success",
+        "category": "其他",
+        "adviceNonEmpty": true,
+        "attempts": [{ "path": "primary", "status": "success", "computeMs": 30 }],
+        "ttftMs": 30,
+        "quality": "not_evaluated",
+        "metrics": {
+          "validSubmissions": 1,
+          "availability": { "numerator": 1, "denominator": 1, "value": 1 },
+          "quality": { "numerator": 0, "denominator": 0, "value": null, "notEvaluated": 1 },
+          "simulatedGoodput": { "effectiveMs": 0, "totalMs": 30, "value": 0 }
+        }
+      }
+    },
+    {
+      "id": "G5",
+      "kind": "rejected",
+      "description": "空字符串或仅空格",
+      "input": "   ",
+      "routes": { "primary": "normal", "fallback": "normal" },
+      "expect": {
+        "error": "empty_input",
+        "message": "请输入反馈内容",
+        "metrics": {
+          "validSubmissions": 0,
+          "availability": { "numerator": 0, "denominator": 0, "value": null },
+          "quality": { "numerator": 0, "denominator": 0, "value": null, "notEvaluated": 0 },
+          "simulatedGoodput": { "effectiveMs": 0, "totalMs": 0, "value": null }
+        }
+      }
+    },
+    {
+      "id": "G6",
+      "kind": "injected",
+      "description": "测试注入错误类别，建议非空",
+      "input": "导出报表太慢",
+      "routes": { "primary": "normal", "fallback": "normal" },
+      "inject": { "category": "其他", "advice": "测试注入：强制错误类别" },
+      "expect": {
+        "outcome": "success",
+        "category": "其他",
+        "adviceNonEmpty": true,
+        "attempts": [{ "path": "primary", "status": "success", "computeMs": 30 }],
+        "ttftMs": 30,
+        "quality": "failed",
+        "metrics": {
+          "validSubmissions": 1,
+          "availability": { "numerator": 1, "denominator": 1, "value": 1 },
+          "quality": { "numerator": 0, "denominator": 1, "value": 0, "notEvaluated": 0 },
+          "simulatedGoodput": { "effectiveMs": 0, "totalMs": 30, "value": 0 }
+        }
+      }
+    }
+  ],
+  "mixedAggregation": {
+    "sampleIds": ["G1", "G2", "G3", "G4"],
+    "expect": {
+      "validSubmissions": 4,
+      "success": 3,
+      "failed": 1,
+      "availability": { "numerator": 3, "denominator": 4, "value": 0.75 },
+      "quality": { "numerator": 2, "denominator": 2, "value": 1, "notEvaluated": 2 },
+      "simulatedGoodput": { "effectiveMs": 60, "totalMs": 160, "value": 0.375 }
+    }
+  }
+}
