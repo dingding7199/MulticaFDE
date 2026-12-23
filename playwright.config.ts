@@ -6,7 +6,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:5173',
     trace: 'retain-on-failure',
-    ...(process.env.UI_TEST_BROWSER_CHANNEL ? { channel: process.env.UI_TEST_BROWSER_CHANNEL } : {}),
+    channel: 'chrome',
   },
   webServer: [
     {
