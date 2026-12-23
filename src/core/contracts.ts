@@ -30,6 +30,8 @@ export type MetricsSnapshot = {
 
 export type SubmissionResult = {
   requestId: string;
+  /** Trimmed feedback text, so records can show what was submitted. */
+  input: string;
   outcome: 'success' | 'failed';
   category?: string;
   advice?: string;
